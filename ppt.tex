@@ -1,0 +1,772 @@
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ==========================================
+% PAQUETES
+% ==========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetikzlibrary{positioning,arrows.meta}
+
+% ==========================================
+% DISEÑO
+% ==========================================
+\usetheme{Madrid}
+\useinnertheme{rounded}
+
+\definecolor{verdeoscuro}{HTML}{174D38}
+\definecolor{verde}{HTML}{287D52}
+\definecolor{verdeclaro}{HTML}{EAF4ED}
+\definecolor{gris}{HTML}{34443D}
+
+\setbeamercolor{structure}{fg=verde}
+\setbeamercolor{palette primary}{bg=verdeoscuro,fg=white}
+\setbeamercolor{palette secondary}{bg=verde,fg=white}
+\setbeamercolor{palette tertiary}{bg=verdeoscuro,fg=white}
+
+\setbeamercolor{frametitle}{bg=verdeoscuro,fg=white}
+\setbeamercolor{title}{fg=white,bg=verdeoscuro}
+\setbeamercolor{normal text}{fg=gris,bg=white}
+
+\setbeamercolor{block title}{bg=verde,fg=white}
+\setbeamercolor{block body}{bg=verdeclaro,fg=gris}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+\setbeamersize{
+    text margin left=0.7cm,
+    text margin right=0.7cm
+}
+
+% Buscar imágenes en ambas ubicaciones
+\graphicspath{{./}{imagenes/}}
+
+% Permite compilar aunque falte alguna imagen
+\newcommand{\imagen}[2][0.95\linewidth]{%
+    \IfFileExists{#2}{%
+        \includegraphics[
+            width=#1,
+            height=5.2cm,
+            keepaspectratio
+        ]{#2}%
+    }{%
+        \IfFileExists{imagenes/#2}{%
+            \includegraphics[
+                width=#1,
+                height=5.2cm,
+                keepaspectratio
+            ]{imagenes/#2}%
+        }{%
+            \fbox{\parbox[c][2.8cm][c]{0.85\linewidth}{%
+                \centering
+                Imagen pendiente\\[2mm]
+                \texttt{\detokenize{#2}}
+            }}%
+        }%
+    }%
+}
+
+% ==========================================
+% CONFIGURACIÓN DEL CÓDIGO
+% ==========================================
+\lstdefinestyle{riego}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{verdeclaro},
+    keywordstyle=\color{verdeoscuro}\bfseries,
+    commentstyle=\color{gray},
+    frame=single,
+    rulecolor=\color{verde},
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible,
+    morekeywords={
+        ZONA,SENSOR,RELE,UMBRAL,
+        MODO,NORMAL,SEQUIA,SI,HUMEDAD,
+        ENTONCES,SINO,REGAR,PROGRAMAR
+    }
+}
+
+% ==========================================
+% DATOS DE PORTADA
+% ==========================================
+\title[Riego automatizado UNT]{
+    Sistema de riego automatizado con sensores
+    de humedad y un lenguaje de control para
+    las áreas verdes de la Universidad
+    Nacional de Trujillo
+}
+
+\author[Marquina, Castillo y Lau]{
+    Enzo Mijael Marquina Rodríguez\\
+    Fabrizio Franccesco Castillo Loyola\\
+    Gustavo Wui Men Lau Castillo
+}
+
+\institute[UNT]{
+    Universidad Nacional de Trujillo\\
+    Escuela Profesional de Ingeniería Informática\\[2mm]
+    \textbf{Curso:} Lenguajes Formales y Autómatas\\
+    \textbf{Docente:} Jose Antonio Rodriguez Melquiades
+}
+
+\date{2026}
+
+\begin{document}
+
+% ==========================================
+% DIAPOSITIVA 1: PORTADA
+% ==========================================
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 2: REALIDAD PROBLEMÁTICA
+% ==========================================
+\begin{frame}{Realidad problemática e importancia}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.51\textwidth}
+
+        \textbf{Situación problemática}
+
+        \begin{itemize}
+            \setlength{\itemsep}{8pt}
+
+            \item El riego manual depende del criterio
+            de la persona encargada.
+
+            \item La cantidad de agua aplicada no siempre
+            responde a la humedad del suelo.
+
+            \item Existe el riesgo de suministrar agua
+            en cantidades inadecuadas.
+        \end{itemize}
+
+        \begin{block}{Propuesta}
+            Automatizar el riego mediante sensores,
+            un controlador electrónico y un lenguaje
+            de control.
+        \end{block}
+
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+
+        \centering
+
+        \imagen{zona_dimensiones.png}
+
+        \vspace{2mm}
+
+        \small
+        Patio de Banderas -- UNT
+
+        \vspace{1mm}
+
+        \textbf{Área de referencia: $360{,}51$ m$^2$}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 3: OBJETIVOS
+% ==========================================
+\begin{frame}{Objetivos del proyecto}
+
+\begin{block}{Objetivo general}
+    Desarrollar un prototipo de riego automatizado
+    con Arduino y un lenguaje de control que
+    contribuya al uso adecuado del agua en las
+    áreas verdes de la UNT.
+\end{block}
+
+\vspace{3mm}
+
+\textbf{Objetivos específicos}
+
+\begin{enumerate}
+    \setlength{\itemsep}{8pt}
+
+    \item Diseñar e implementar el controlador
+    mediante una máquina de Moore.
+
+    \item Desarrollar un lenguaje de control
+    utilizando JFlex, CUP y Java.
+
+    \item Validar el funcionamiento del prototipo
+    y de los analizadores del lenguaje.
+
+    \item Comparar el riego manual y automatizado
+    mediante pruebas experimentales.
+\end{enumerate}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 4: ARQUITECTURA
+% ==========================================
+\begin{frame}{Arquitectura general del sistema}
+
+\centering
+
+\begin{tikzpicture}[
+    modulo/.style={
+        draw=verde,
+        fill=verdeclaro,
+        rounded corners=4pt,
+        minimum width=3.3cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\small
+    },
+    flecha/.style={
+        -{Stealth[length=3mm]},
+        thick,
+        verdeoscuro
+    },
+    node distance=0.9cm and 0.65cm
+]
+
+\node[modulo] (interfaz)
+    {Interfaz gráfica\\Java};
+
+\node[modulo,right=of interfaz] (lexico)
+    {Analizador léxico\\JFlex};
+
+\node[modulo,right=of lexico] (sintactico)
+    {Analizador sintáctico\\CUP};
+
+\node[modulo,below=of sintactico] (semantico)
+    {Análisis semántico\\e intérprete};
+
+\node[modulo,left=of semantico] (controlador)
+    {Controlador\\Arduino Nano};
+
+\node[modulo,left=of controlador] (registro)
+    {Registro de datos\\y visualización};
+
+\draw[flecha] (interfaz) -- (lexico);
+\draw[flecha] (lexico) -- (sintactico);
+\draw[flecha] (sintactico) -- (semantico);
+\draw[flecha] (semantico) -- (controlador);
+\draw[flecha] (controlador) -- (registro);
+\draw[flecha] (registro) -- (interfaz);
+
+\end{tikzpicture}
+
+\vspace{5mm}
+
+\begin{block}{Integración}
+    El sistema relaciona el procesamiento de
+    instrucciones con el control físico del riego
+    y el registro de las mediciones experimentales.
+\end{block}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 5: PROTOTIPO
+% ==========================================
+\begin{frame}{Componentes y prototipo físico}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.43\textwidth}
+
+        \textbf{Componentes principales}
+
+        \begin{itemize}
+            \setlength{\itemsep}{6pt}
+
+            \item Arduino Nano.
+            \item Arduino Uno como alimentación
+            de la minibomba.
+            \item Sensor de humedad FC-28.
+            \item Sensor de agua HW-038.
+            \item Módulo relé de 5 V.
+            \item Minibomba de 120 L/h nominales.
+            \item Diodo de protección 1N4007.
+        \end{itemize}
+
+    \end{column}
+
+    \begin{column}{0.54\textwidth}
+
+        \centering
+
+        \imagen{circuito.png}
+
+        \vspace{2mm}
+
+        \small
+        Esquema de conexiones del prototipo.
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 6: AUTÓMATA
+% ==========================================
+\begin{frame}{Diseño del autómata de Moore}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.53\textwidth}
+
+        \centering
+
+        \imagen{descarga.png}
+
+        \vspace{2mm}
+
+        \[
+            M=(Q,\Sigma,\delta,q_0,\Gamma,\lambda)
+        \]
+
+    \end{column}
+
+    \begin{column}{0.44\textwidth}
+
+        \textbf{Estados del controlador}
+
+        \vspace{2mm}
+
+        \begin{tabular}{ll}
+            \toprule
+            \textbf{Estado} & \textbf{Bomba}\\
+            \midrule
+            ESPERA & Apagada\\
+            RIEGO & Encendida\\
+            TANQUE VACÍO & Apagada\\
+            \bottomrule
+        \end{tabular}
+
+        \vspace{4mm}
+
+        \textbf{Control automático}
+
+        \begin{itemize}
+            \item Humedad menor al 30\%:
+            iniciar riego si hay agua.
+
+            \item Humedad igual o superior al 60\%:
+            detener riego.
+
+            \item Falta de agua:
+            bloquear la bomba.
+        \end{itemize}
+
+    \end{column}
+
+\end{columns}
+
+\begin{block}{Característica principal}
+    La salida del autómata depende exclusivamente
+    del estado actual.
+\end{block}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 7: LENGUAJE DE CONTROL
+% ==========================================
+\begin{frame}[fragile]{Diseño del lenguaje de control}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.40\textwidth}
+
+        \textbf{Lenguaje específico de dominio (DSL)}
+
+        \begin{itemize}
+            \setlength{\itemsep}{6pt}
+
+            \item Declaración de zonas.
+            \item Configuración de umbrales.
+            \item Modos de funcionamiento.
+            \item Instrucciones condicionales.
+            \item Solicitudes de riego.
+            \item Programación horaria.
+        \end{itemize}
+
+    \end{column}
+
+    \begin{column}{0.57\textwidth}
+
+        \textbf{Ejemplo de programa}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin
+    SENSOR(A0)
+    RELE(D7)
+    UMBRAL(30,60);
+
+MODO SEQUIA;
+
+SI HUMEDAD(jardin) < 30
+    ENTONCES REGAR(jardin,1);
+
+PROGRAMAR(jardin,06:00,1);
+\end{lstlisting}
+
+    \end{column}
+
+\end{columns}
+
+\begin{block}{Finalidad}
+    Permitir que el usuario exprese instrucciones
+    de riego sin modificar directamente el código
+    del microcontrolador.
+\end{block}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 8: ANALIZADORES
+% ==========================================
+\begin{frame}{Procesamiento del lenguaje}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.31\textwidth}
+
+        \begin{block}{1. Análisis léxico}
+
+            \textbf{Herramienta: JFlex}
+
+            \vspace{2mm}
+
+            Reconoce los componentes del lenguaje
+            mediante expresiones regulares.
+
+            \vspace{3mm}
+
+            \textbf{Ejemplo:}
+
+            \texttt{REGAR(jardin,1);}
+
+            \vspace{2mm}
+
+            Identifica palabras reservadas,
+            identificadores, números y delimitadores.
+
+        \end{block}
+
+    \end{column}
+
+    \begin{column}{0.31\textwidth}
+
+        \begin{block}{2. Análisis sintáctico}
+
+            \textbf{Herramienta: CUP}
+
+            \vspace{2mm}
+
+            Verifica que las instrucciones
+            respeten la gramática del lenguaje.
+
+            \vspace{3mm}
+
+            \textbf{Ejemplo:}
+
+            Detecta la ausencia de un punto
+            y coma al finalizar una instrucción.
+
+        \end{block}
+
+    \end{column}
+
+    \begin{column}{0.31\textwidth}
+
+        \begin{block}{3. Análisis semántico}
+
+            \textbf{Herramienta: Java}
+
+            \vspace{2mm}
+
+            Comprueba la validez lógica de
+            las instrucciones.
+
+            \vspace{3mm}
+
+            \textbf{Ejemplo:}
+
+            Rechaza umbrales invertidos
+            o zonas que no han sido declaradas.
+
+        \end{block}
+
+    \end{column}
+
+\end{columns}
+
+\vspace{4mm}
+
+\centering
+
+\textbf{
+    Código fuente
+    $\longrightarrow$ Tokens
+    $\longrightarrow$ Estructura
+    $\longrightarrow$ Validación
+    $\longrightarrow$ Ejecución
+}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 9: INTERFAZ
+% ==========================================
+\begin{frame}{Implementación e interfaz gráfica}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.32\textwidth}
+
+        \centering
+
+        \imagen{interfaz_monitor.jpg}
+
+        \vspace{2mm}
+
+        \textbf{Monitor Arduino}
+
+        \small
+        Visualización de humedad,
+        nivel de agua y estado de la bomba.
+
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+
+        \centering
+
+        \imagen{interfaz_graficos.jpg}
+
+        \vspace{2mm}
+
+        \textbf{Gráficos}
+
+        \small
+        Representación temporal de
+        las mediciones del prototipo.
+
+    \end{column}
+
+    \begin{column}{0.32\textwidth}
+
+        \centering
+
+        \imagen{interfaz_lenguaje.jpg}
+
+        \vspace{2mm}
+
+        \textbf{Lenguaje de riego}
+
+        \small
+        Editor, analizadores y
+        ejecución de instrucciones.
+
+    \end{column}
+
+\end{columns}
+
+\vspace{5mm}
+
+\begin{block}{Comunicación e integración}
+    La aplicación Java intercambia instrucciones
+    y mediciones con Arduino mediante comunicación
+    serial a 9600 baudios.
+\end{block}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 10: PRUEBAS
+% ==========================================
+\begin{frame}{Pruebas y resultados obtenidos}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.52\textwidth}
+
+        \textbf{Funcionamiento automático}
+
+        \vspace{2mm}
+
+        \centering
+
+        \small
+
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Estado} &
+            \textbf{Humedad} &
+            \textbf{Bomba}\\
+            \midrule
+            RIEGO & 9,85\% & ON\\
+            ESPERA & 49,41\% & OFF\\
+            TANQUE VACÍO & 7,57\% & OFF\\
+            \bottomrule
+        \end{tabular}
+
+        \vspace{1mm}
+
+        {\scriptsize Valores promedio de las pruebas.}
+
+        \vspace{4mm}
+
+        \begin{block}{Registros experimentales}
+            \centering
+
+            {\Large\bfseries 80}
+
+            Mediciones del modo automático
+
+            \vspace{2mm}
+
+            {\Large\bfseries 578}
+
+            Mediciones de las pruebas del lenguaje
+        \end{block}
+
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+
+        \centering
+
+        \imagen{campo_riego.png}
+
+        \vspace{2mm}
+
+        \small
+        Pruebas realizadas en las áreas verdes
+        de la Universidad Nacional de Trujillo.
+
+        \vspace{2mm}
+
+        \textbf{Agua utilizada en campo:}
+
+        {\Large\bfseries\color{verde} 0,650 L aprox.}
+
+    \end{column}
+
+\end{columns}
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 11: COMPARACIÓN
+% ==========================================
+\begin{frame}{Comparación del riego manual y automatizado}
+
+\centering
+
+\begin{tabular}{lcc}
+    \toprule
+    \textbf{Indicador} &
+    \textbf{Manual} &
+    \textbf{Automatizado}\\
+    \midrule
+
+    Humedad inicial & 0\% & 0\%\\[2mm]
+
+    Humedad final aproximada & 100\% & 63\%\\[2mm]
+
+    Tiempo aproximado & 2--3 s & 7 s\\[2mm]
+
+    Cantidad de agua & Media taza & Media taza\\
+
+    \bottomrule
+\end{tabular}
+
+\vspace{5mm}
+
+\begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.48\textwidth}
+
+        \begin{block}{Riego manual}
+            El suministro depende de la apreciación
+            de la persona encargada.
+        \end{block}
+
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+
+        \begin{block}{Riego automatizado}
+            El suministro se regula mediante
+            mediciones y umbrales configurados.
+        \end{block}
+
+    \end{column}
+
+\end{columns}
+
+\vspace{2mm}
+
+\small
+
+La comparación es exploratoria y no permite
+establecer un porcentaje preciso de ahorro de agua.
+
+\end{frame}
+
+% ==========================================
+% DIAPOSITIVA 12: CONCLUSIONES
+% ==========================================
+\begin{frame}{Conclusiones}
+
+\begin{enumerate}
+    \setlength{\itemsep}{10pt}
+
+    \item Se desarrolló un prototipo funcional
+    que integra sensores, Arduino y un lenguaje
+    de control.
+
+    \item La máquina de Moore permitió formalizar
+    el comportamiento del controlador.
+
+    \item Los analizadores permitieron procesar
+    instrucciones válidas y detectar errores
+    léxicos, sintácticos y semánticos.
+
+    \item Las pruebas experimentales permitieron
+    comprobar el funcionamiento del sistema
+    en las condiciones evaluadas.
+
+    \item La automatización proporciona criterios
+    objetivos de riego, aunque se requieren
+    mediciones adicionales para cuantificar
+    el ahorro de agua.
+\end{enumerate}
+
+\vspace{4mm}
+
+\begin{center}
+    {\Large\bfseries\color{verdeoscuro}
+        Gracias por su atención}
+\end{center}
+
+\end{frame}
+
+\end{document}
